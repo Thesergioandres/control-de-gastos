@@ -59,6 +59,38 @@ export function Dashboard({
   const today = sorted[0];
   const recent = sorted.slice(0, 5);
 
+  // Memo de distribuciones para recent (evita recalcular al re-renderizar Dashboard
+  // cuando cambian stats u otros estados).
+  const recentDists = useMemo(() => {
+    return new Map(
+      recent.map((e) => [
+        e.id,
+        {
+          dist: calcularDistribucion(
+            e.sales_amount,
+            e.expenses.map((x) => ({ category: x.category, amount: x.amount })),
+          ),
+          topCat: ((): ExpenseCategory => {
+            const d = calcularDistribucion(
+              e.sales_amount,
+              e.expenses.map((x) => ({ category: x.category, amount: x.amount })),
+            );
+            let cat: ExpenseCategory = 'ocio';
+            let amt = 0;
+            for (const c of DISTRIBUTION_CATEGORIES) {
+              if (d.egreso_por_balde[c] > amt) {
+                amt = d.egreso_por_balde[c];
+                cat = c;
+              }
+            }
+            return cat;
+          })(),
+          topAmt: 0,
+        },
+      ]),
+    );
+  }, [recent]);
+
   // Calcular distribución del día actual si existe
   const todayDist = useMemo(() => {
     if (!today) return null;
@@ -342,19 +374,9 @@ export function Dashboard({
           </div>
           <div className="space-y-2">
             {recent.map((entry) => {
-              const d = calcularDistribucion(
-                entry.sales_amount,
-                entry.expenses.map((x) => ({ category: x.category, amount: x.amount })),
-              );
-              // Top balde gastado (solo personales — reinversión empresa NO es un balde personal).
-              let topCat: ExpenseCategory = 'ocio';
-              let topAmt = 0;
-              for (const cat of DISTRIBUTION_CATEGORIES) {
-                if (d.egreso_por_balde[cat] > topAmt) {
-                  topAmt = d.egreso_por_balde[cat];
-                  topCat = cat;
-                }
-              }
+              const memo = recentDists.get(entry.id);
+              if (!memo) return null;
+              const { dist: d, topCat, topAmt } = memo;
 
               return (
                 <button

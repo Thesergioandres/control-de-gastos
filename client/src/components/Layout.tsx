@@ -59,7 +59,9 @@ export function Layout({ current, onChange, children }: LayoutProps) {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 anim-fade-in">{children}</main>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24 sm:pb-6 anim-fade-in">
+        {children}
+      </main>
     </div>
   );
 }

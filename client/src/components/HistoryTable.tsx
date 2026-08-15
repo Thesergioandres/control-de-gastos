@@ -85,6 +85,31 @@ export function HistoryTable({
     [filtered, startIdx, endIdx, showSeedOnPage, showSeedCard],
   );
 
+  // Memo de distribuciones por entry (evita recalcular en cada render y para cambios
+  // de filtro/página que no tocan al entry).
+  const distByEntryId = useMemo(() => {
+    const m = new Map<
+      string,
+      { dist: ReturnType<typeof calcularDistribucion>; topCat: ExpenseCategory; topAmt: number }
+    >();
+    for (const e of pageEntries) {
+      const dist = calcularDistribucion(
+        e.sales_amount,
+        e.expenses.map((x) => ({ category: x.category, amount: x.amount })),
+      );
+      let topCat: ExpenseCategory = 'ocio';
+      let topAmt = 0;
+      for (const cat of DISTRIBUTION_CATEGORIES) {
+        if (dist.egreso_por_balde[cat] > topAmt) {
+          topAmt = dist.egreso_por_balde[cat];
+          topCat = cat;
+        }
+      }
+      m.set(e.id, { dist, topCat, topAmt });
+    }
+    return m;
+  }, [pageEntries]);
+
   const handleDelete = async (entry: Entry) => {
     if (!confirm(`¿Eliminar la entrada del ${formatDate(entry.date)}? No se puede deshacer.`)) {
       return;
@@ -154,19 +179,9 @@ export function HistoryTable({
 
             {/* Entries normales */}
             {pageEntries.map((entry) => {
-              const dist = calcularDistribucion(
-                entry.sales_amount,
-                entry.expenses.map((x) => ({ category: x.category, amount: x.amount })),
-              );
-              // Top balde gastado (solo personales — reinversión empresa NO es un balde personal).
-              let topCat: ExpenseCategory = 'ocio';
-              let topAmt = 0;
-              for (const cat of DISTRIBUTION_CATEGORIES) {
-                if (dist.egreso_por_balde[cat] > topAmt) {
-                  topAmt = dist.egreso_por_balde[cat];
-                  topCat = cat;
-                }
-              }
+              const memo = distByEntryId.get(entry.id);
+              if (!memo) return null;
+              const { dist, topCat, topAmt } = memo;
 
               const topCatLabel = CATEGORY_LABELS[topCat];
 
