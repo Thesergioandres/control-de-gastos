@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# Coverage & test artifacts
+coverage/
+.nyc_output/
+server/node_modules/.vite/
+
+# Local DB (MongoDB embebido)
+server/mongo-data/
+server/mongo-data-*/
+*.lock
+
+# Secrets — NUNCA commitear
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+server/mongo-data/mongod.log
+mongod-diag*.log
+
+# Logs de procesos dev (outputs redirigidos desde npm run dev)
+dev.out
+dev.err
+
+# Scripts de troubleshooting / diagnóstico (no parte del producto)
+diagnostico*.mjs
+e2e-full-stack.mjs
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Backups temporales del usuario (generados por el export JSON)
+backup-tus-datos.json

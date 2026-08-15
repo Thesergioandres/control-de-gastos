@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vite/
+mongo-data/
+mongo-data-*/
+.env
+.env.local
+mongod.log
