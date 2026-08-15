@@ -56,8 +56,8 @@ export function InitialSetup({ onSaved }: InitialSetupProps) {
           </div>
 
           <p className="text-sm text-slate-300 mb-5 leading-relaxed">
-            Contanos con cuánto dinero arranqués. Esto define tu <strong>base inicial</strong>{' '}
-            y queda registrada para siempre (podés ajustarla después).
+            Contanos con cuánto dinero arranqués. Esto define tu <strong>base inicial</strong> y
+            queda registrada para siempre (podés ajustarla después).
           </p>
 
           <form onSubmit={submit} className="space-y-4">

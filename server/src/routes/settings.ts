@@ -40,7 +40,7 @@ settingsRouter.get('/', async (_req, res) => {
     profit_margin: 0.47,
     initialized: initialBase !== null,
     empresa_reinversion_label:
-      (labelRow && typeof labelRow.value === 'string' && labelRow.value.trim())
+      labelRow && typeof labelRow.value === 'string' && labelRow.value.trim()
         ? labelRow.value.trim()
         : DEFAULT_EMPRESA_REINVERSION_LABEL,
   });
@@ -90,7 +90,8 @@ settingsRouter.put('/', async (req, res) => {
     initial_base_date: initial_base_date ?? null,
     profit_margin: 0.47,
     initialized: true,
-    empresa_reinversion_label: empresa_reinversion_label?.trim() ?? DEFAULT_EMPRESA_REINVERSION_LABEL,
+    empresa_reinversion_label:
+      empresa_reinversion_label?.trim() ?? DEFAULT_EMPRESA_REINVERSION_LABEL,
   });
 });
 

@@ -11,7 +11,15 @@ import {
 import clsx from 'clsx';
 import type { StatsResponse, Entry, ExpenseCategory } from '../types';
 import { DISTRIBUTION_CATEGORIES } from '../types';
-import { formatCOP, formatNumber, formatPercent, formatRelativeDate, formatLongDate, formatDate, weekdayName } from '../lib/format';
+import {
+  formatCOP,
+  formatNumber,
+  formatPercent,
+  formatRelativeDate,
+  formatLongDate,
+  formatDate,
+  weekdayName,
+} from '../lib/format';
 import { calcularDistribucion } from '../lib/distribution';
 import { BalanceCards } from './BalanceCards';
 import { useApiResource } from '../hooks/useApiResource';
@@ -35,10 +43,12 @@ export function Dashboard({
   onEditEntry,
   empresaReinversionLabel,
 }: DashboardProps) {
-  const { data: stats, loading, error, reload } = useApiResource<StatsResponse>(
-    () => api.getStats(),
-    [],
-  );
+  const {
+    data: stats,
+    loading,
+    error,
+    reload,
+  } = useApiResource<StatsResponse>(() => api.getStats(), []);
 
   // Ordenar entries por fecha desc
   const sorted = useMemo(
@@ -95,7 +105,9 @@ export function Dashboard({
 
           <div className="flex flex-wrap items-end gap-3 sm:gap-5">
             <p className="text-4xl sm:text-5xl font-bold font-mono tabular tracking-tight">
-              {stats ? formatCOP(stats.caja_total) : (
+              {stats ? (
+                formatCOP(stats.caja_total)
+              ) : (
                 <span className="inline-block w-48 h-10 skeleton rounded-lg align-middle" />
               )}
             </p>
@@ -103,10 +115,7 @@ export function Dashboard({
 
           {/* Barra de proporción Empresa | Personal */}
           {stats && stats.caja_total > 0 && (
-            <SplitBar
-              empresa={stats.total_empresa}
-              personal={stats.total_personal_neto}
-            />
+            <SplitBar empresa={stats.total_empresa} personal={stats.total_personal_neto} />
           )}
 
           {/* Sub-stats: Empresa vs Personal */}
@@ -246,7 +255,13 @@ export function Dashboard({
         </div>
 
         {today && todayDist ? (
-          <div className={todayDist.total_gastos_empresa > 0 ? 'grid grid-cols-2 sm:grid-cols-5 gap-3' : 'grid grid-cols-2 sm:grid-cols-4 gap-3'}>
+          <div
+            className={
+              todayDist.total_gastos_empresa > 0
+                ? 'grid grid-cols-2 sm:grid-cols-5 gap-3'
+                : 'grid grid-cols-2 sm:grid-cols-4 gap-3'
+            }
+          >
             <MiniStat label="Ventas" value={formatCOP(today.sales_amount)} />
             <MiniStat label="Profit 47%" value={formatCOP(todayDist.profit_bruto)} tone="emerald" />
             <MiniStat
@@ -305,15 +320,9 @@ export function Dashboard({
           </div>
         </div>
         {stats ? (
-          <BalanceCards
-            baldes={stats.baldes}
-            empresaReinversionLabel={empresaReinversionLabel}
-          />
+          <BalanceCards baldes={stats.baldes} empresaReinversionLabel={empresaReinversionLabel} />
         ) : (
-          <BalanceCards
-            loading
-            baldes={DISTRIBUTION_PLACEHOLDER}
-          />
+          <BalanceCards loading baldes={DISTRIBUTION_PLACEHOLDER} />
         )}
       </section>
 
@@ -367,10 +376,14 @@ export function Dashboard({
                       <div className="flex items-center gap-3 text-xs font-mono tabular flex-wrap">
                         <span className="text-slate-400">bruto {formatCOP(d.profit_bruto)}</span>
                         {d.total_gastos_personales > 0 && (
-                          <span className="text-rose-300">− {formatCOP(d.total_gastos_personales)} pers.</span>
+                          <span className="text-rose-300">
+                            − {formatCOP(d.total_gastos_personales)} pers.
+                          </span>
                         )}
                         {d.total_gastos_empresa > 0 && (
-                          <span className="text-rose-300">− {formatCOP(d.total_gastos_empresa)} emp.</span>
+                          <span className="text-rose-300">
+                            − {formatCOP(d.total_gastos_empresa)} emp.
+                          </span>
                         )}
                         <span
                           className={clsx(
@@ -401,12 +414,60 @@ export function Dashboard({
 /* ---------------- helpers ---------------- */
 
 const DISTRIBUTION_PLACEHOLDER: import('../types').BaldeBalance[] = [
-  { category: 'deudas', label: 'Deudas', pct: 0.35, source: 'personal', total_in: 0, total_out: 0, balance: 0 },
-  { category: 'reinversion', label: 'Reinversión', pct: 0.2, source: 'personal', total_in: 0, total_out: 0, balance: 0 },
-  { category: 'sobrevivencia', label: 'Sobrevivir', pct: 0.2, source: 'personal', total_in: 0, total_out: 0, balance: 0 },
-  { category: 'ahorro', label: 'Ahorro', pct: 0.15, source: 'personal', total_in: 0, total_out: 0, balance: 0 },
-  { category: 'ocio', label: 'Ocio', pct: 0.1, source: 'personal', total_in: 0, total_out: 0, balance: 0 },
-  { category: 'empresa_reinversion', label: 'Reinversión Empresa', pct: null, source: 'empresa', total_in: 0, total_out: 0, balance: 0 },
+  {
+    category: 'deudas',
+    label: 'Deudas',
+    pct: 0.35,
+    source: 'personal',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
+  {
+    category: 'reinversion',
+    label: 'Reinversión',
+    pct: 0.2,
+    source: 'personal',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
+  {
+    category: 'sobrevivencia',
+    label: 'Sobrevivir',
+    pct: 0.2,
+    source: 'personal',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
+  {
+    category: 'ahorro',
+    label: 'Ahorro',
+    pct: 0.15,
+    source: 'personal',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
+  {
+    category: 'ocio',
+    label: 'Ocio',
+    pct: 0.1,
+    source: 'personal',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
+  {
+    category: 'empresa_reinversion',
+    label: 'Reinversión Empresa',
+    pct: null,
+    source: 'empresa',
+    total_in: 0,
+    total_out: 0,
+    balance: 0,
+  },
 ];
 
 function iconFor(c: ExpenseCategory): string {
@@ -445,9 +506,7 @@ function KpiCard({
   return (
     <div className={clsx('rounded-2xl border p-4 backdrop-blur-sm', tones[tone])}>
       <div className="flex items-start justify-between mb-2">
-        <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-          {label}
-        </p>
+        <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">{label}</p>
         <div className="p-1.5 bg-slate-800/60 rounded-lg">
           <Icon size={13} className="opacity-70" />
         </div>
@@ -462,7 +521,15 @@ function KpiCard({
   );
 }
 
-function MiniStat({ label, value, tone = 'slate' }: { label: string; value: string; tone?: 'slate' | 'emerald' | 'rose' | 'cyan' }) {
+function MiniStat({
+  label,
+  value,
+  tone = 'slate',
+}: {
+  label: string;
+  value: string;
+  tone?: 'slate' | 'emerald' | 'rose' | 'cyan';
+}) {
   const colors = {
     slate: 'text-slate-100',
     emerald: 'text-emerald-300',
@@ -506,9 +573,7 @@ function SplitBar({ empresa, personal }: { empresa: number; personal: number }) 
       </div>
       <div className="mt-1.5 flex justify-between text-[10px] font-mono tabular">
         <span className="text-cyan-300">{empresaPct.toFixed(0)}% empresa</span>
-        <span
-          className={clsx(personalNegativo ? 'text-rose-300' : 'text-emerald-300')}
-        >
+        <span className={clsx(personalNegativo ? 'text-rose-300' : 'text-emerald-300')}>
           {personalPct.toFixed(0)}% personal
         </span>
       </div>
@@ -546,9 +611,7 @@ function SubStat({
     <div className={clsx('rounded-xl border p-3 backdrop-blur-sm', tints[tone])}>
       <div className="flex items-center gap-2 mb-1.5">
         <span className="text-lg leading-none">{icon}</span>
-        <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-          {label}
-        </p>
+        <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{label}</p>
       </div>
       <p className={clsx('text-xl font-bold font-mono tabular tracking-tight', valueColors[tone])}>
         {value}

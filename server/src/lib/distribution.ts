@@ -62,7 +62,9 @@ export function calcularDistribucion(
 
   for (const cat of ALL_EXPENSE_CATEGORIES) {
     const isDistrib = (DISTRIBUTION_CATEGORIES as readonly string[]).includes(cat);
-    reparto[cat] = isDistrib ? round(profit_bruto * DISTRIBUTION_PCT[cat as DistributionCategory]) : 0;
+    reparto[cat] = isDistrib
+      ? round(profit_bruto * DISTRIBUTION_PCT[cat as DistributionCategory])
+      : 0;
     egreso_por_balde[cat] = 0;
     // Personal arranca con el reparto; empresa arranca en 0.
     saldo_neto_por_balde[cat] = isDistrib ? reparto[cat] : 0;

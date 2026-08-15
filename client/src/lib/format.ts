@@ -33,14 +33,11 @@ export function formatRelativeDate(iso: string, today = todayISO()): string {
   // Ayer
   const t = new Date(today + 'T00:00:00');
   t.setDate(t.getDate() - 1);
-  const yesterday =
-    `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const yesterday = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   if (iso === yesterday) return 'Ayer';
 
   // Hace N días
-  const diffDays = Math.round(
-    (new Date(today).getTime() - new Date(iso).getTime()) / 86_400_000,
-  );
+  const diffDays = Math.round((new Date(today).getTime() - new Date(iso).getTime()) / 86_400_000);
   if (diffDays > 0 && diffDays <= 7) return `Hace ${diffDays}d`;
   return formatDate(iso);
 }
@@ -57,8 +54,18 @@ export function formatLongDate(iso: string): string {
   const [y, m, d] = iso.split('-');
   if (!y || !m || !d) return iso;
   const monthNames = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
   ];
   const monthIdx = Number(m) - 1;
   const monthName = monthNames[monthIdx] ?? m;

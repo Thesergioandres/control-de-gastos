@@ -14,9 +14,7 @@ export const DISTRIBUTION_CATEGORIES = [
 ] as const;
 
 /** Balde de egreso directo de la caja empresa (no reparte del 47%). */
-export const EMPRESA_EGRESS_CATEGORIES = [
-  'empresa_reinversion',
-] as const;
+export const EMPRESA_EGRESS_CATEGORIES = ['empresa_reinversion'] as const;
 
 /** Todas las categorías aceptadas como `category` de un gasto. */
 export const ALL_EXPENSE_CATEGORIES = [

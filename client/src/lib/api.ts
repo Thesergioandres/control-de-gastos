@@ -47,9 +47,7 @@ async function http<T>(
   if (!res.ok) {
     const errPayload = data as { error?: unknown; details?: unknown } | null;
     const msg =
-      errPayload && typeof errPayload.error === 'string'
-        ? errPayload.error
-        : `HTTP ${res.status}`;
+      errPayload && typeof errPayload.error === 'string' ? errPayload.error : `HTTP ${res.status}`;
     throw new ApiError(res.status, msg, errPayload?.details);
   }
   return data as T;
@@ -89,12 +87,10 @@ export const api = {
     return http<Entry[]>(`/api/entries${suffix}`);
   },
   getEntryByDate: (date: string) => http<Entry>(`/api/entries/${date}`),
-  createEntry: (body: NewEntryBody) =>
-    http<Entry>('/api/entries', { method: 'POST', body }),
+  createEntry: (body: NewEntryBody) => http<Entry>('/api/entries', { method: 'POST', body }),
   updateEntry: (id: string, body: Omit<NewEntryBody, 'date'>) =>
     http<Entry>(`/api/entries/${id}`, { method: 'PUT', body }),
-  deleteEntry: (id: string) =>
-    http<null>(`/api/entries/${id}`, { method: 'DELETE' }),
+  deleteEntry: (id: string) => http<null>(`/api/entries/${id}`, { method: 'DELETE' }),
 
   getStats: () => http<StatsResponse>('/api/stats'),
   health: () => http<{ status: string; uptime: number; db: string }>('/health'),

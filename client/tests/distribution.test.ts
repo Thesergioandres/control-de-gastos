@@ -52,9 +52,7 @@ describe('calcularDistribucion (cliente)', () => {
   });
 
   it('ignora gastos de monto 0', () => {
-    const r = calcularDistribucion(100000, [
-      { category: 'ocio' as ExpenseCategory, amount: 0 },
-    ]);
+    const r = calcularDistribucion(100000, [{ category: 'ocio' as ExpenseCategory, amount: 0 }]);
     expect(r.total_gastos).toBe(0);
     expect(r.total_gastos_personales).toBe(0);
   });

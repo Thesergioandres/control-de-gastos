@@ -22,6 +22,9 @@ export function useApiResource<T>(
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+  // El fetcher se memoiza con `deps` a propósito: cuando cambian los deps, queremos
+  // que el effect re-corra. ESLint no puede inferir esto (porque deps es opaco).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableFetcher = useCallback(fetcher, deps);
 
   const reload = useCallback(async () => {

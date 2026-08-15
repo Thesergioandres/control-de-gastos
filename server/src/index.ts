@@ -29,7 +29,6 @@ app.use(express.json({ limit: '256kb' }));
 
 app.use((req: Request, _res: Response, next: NextFunction) => {
   if (process.env.NODE_ENV !== 'production') {
-    // eslint-disable-next-line no-console
     console.log(`${new Date().toISOString()} ${req.method} ${req.path}`);
   }
   next();
@@ -52,28 +51,22 @@ app.use((_req: Request, res: Response) => {
 });
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  // eslint-disable-next-line no-console
   console.error('[ERROR]', err);
   res.status(500).json({ error: err.message || 'Error interno del servidor' });
 });
 
 async function main() {
-  // eslint-disable-next-line no-console
   console.log('[boot] Inicializando MongoDB local...');
   await initDB();
-  // eslint-disable-next-line no-console
   console.log('[boot] MongoDB listo.');
 
   // Si la BD está vacía y hay un backup JSON, auto-importar
   await autoImportIfEmpty();
 
   const server = app.listen(PORT, () => {
-    // eslint-disable-next-line no-console
     console.log(`✅ Server corriendo en http://localhost:${PORT}`);
-    // eslint-disable-next-line no-console
     console.log(`🔐 CORS permitidos: ${allowedOrigins.join(', ')}`);
     if (isUsingFallbackKey()) {
-      // eslint-disable-next-line no-console
       console.warn(
         '⚠️  Usando API KEY DEV FALLBACK. Configurá API_KEY en server/.env (y VITE_API_KEY en client/.env) para producción.',
       );
@@ -82,7 +75,6 @@ async function main() {
 
   // Graceful shutdown
   const shutdown = async () => {
-    // eslint-disable-next-line no-console
     console.log('\n[shutdown] cerrando...');
     server.close();
     await closeDB();
@@ -93,7 +85,6 @@ async function main() {
 }
 
 void main().catch((err) => {
-  // eslint-disable-next-line no-console
   console.error('[FATAL]', err);
   process.exit(1);
 });

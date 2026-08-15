@@ -17,9 +17,7 @@ export const EMPRESA_MARGIN = 1 - PROFIT_MARGIN; // 0.53
 export const statsRouter: Router = Router();
 
 statsRouter.get('/', async (_req, res) => {
-  const settingsRow = await getDB()
-    .collection('settings')
-    .findOne({ key: 'initial_base' });
+  const settingsRow = await getDB().collection('settings').findOne({ key: 'initial_base' });
   const initialBase = settingsRow ? Number(settingsRow.value) : 0;
 
   const movements = getDB().collection('movements');
@@ -36,9 +34,7 @@ statsRouter.get('/', async (_req, res) => {
     .aggregate<{ facets: FacetOut[] }>([
       {
         $facet: {
-          sales: [
-            { $group: { _id: null, total: { $sum: '$sales_amount' }, count: { $sum: 1 } } },
-          ],
+          sales: [{ $group: { _id: null, total: { $sum: '$sales_amount' }, count: { $sum: 1 } } }],
           expenses_total: [
             { $unwind: '$expenses' },
             { $group: { _id: null, total: { $sum: '$expenses.amount' } } },

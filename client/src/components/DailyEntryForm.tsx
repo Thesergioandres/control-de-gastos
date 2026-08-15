@@ -11,13 +11,7 @@ import {
 } from '../types';
 import { calcularDistribucion } from '../lib/distribution';
 import { api, ApiError, type NewEntryBody } from '../lib/api';
-import {
-  formatCOP,
-  formatDate,
-  formatNumber,
-  parseAmount,
-  todayISO,
-} from '../lib/format';
+import { formatCOP, formatDate, formatNumber, parseAmount, todayISO } from '../lib/format';
 import { useToast } from './Toast';
 import { ExpenseRow } from './ExpenseRow';
 
@@ -158,8 +152,7 @@ export function DailyEntryForm({
   const updateExpense = (key: string, patch: Partial<DraftExpense>) =>
     setExpenses((prev) => prev.map((e) => (e.key === key ? { ...e, ...patch } : e)));
 
-  const removeExpense = (key: string) =>
-    setExpenses((prev) => prev.filter((e) => e.key !== key));
+  const removeExpense = (key: string) => setExpenses((prev) => prev.filter((e) => e.key !== key));
 
   const submit = async () => {
     const total = parseAmount(totalMoney);
@@ -210,11 +203,7 @@ export function DailyEntryForm({
 
   const handleDelete = async () => {
     if (!existing) return;
-    if (
-      !confirm(
-        `¿Eliminar la entrada del ${formatDate(currentDate)}? No se puede deshacer.`,
-      )
-    ) {
+    if (!confirm(`¿Eliminar la entrada del ${formatDate(currentDate)}? No se puede deshacer.`)) {
       return;
     }
     setDeleting(true);
@@ -252,9 +241,7 @@ export function DailyEntryForm({
               {isEditing ? 'Editar entrada' : 'Nueva entrada'}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              {isEditing
-                ? 'modificando datos existentes'
-                : 'crear registro del día'}
+              {isEditing ? 'modificando datos existentes' : 'crear registro del día'}
             </p>
           </div>
           <button
@@ -273,9 +260,7 @@ export function DailyEntryForm({
           {/* Fecha + montos */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Fecha
-              </label>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">Fecha</label>
               <input
                 type="date"
                 value={currentDate}
@@ -385,9 +370,7 @@ export function DailyEntryForm({
                           </div>
                         )
                       )}
-                      <div className="text-sm font-bold font-mono tabular">
-                        {formatCOP(saldo)}
-                      </div>
+                      <div className="text-sm font-bold font-mono tabular">{formatCOP(saldo)}</div>
                     </div>
                   );
                 })}
@@ -497,14 +480,14 @@ export function DailyEntryForm({
             )}
           </div>
           <div className="flex items-center gap-2">
-<button
-            type="button"
-            onClick={requestClose}
-            disabled={busy}
-            className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition disabled:opacity-30"
-          >
-            Cancelar
-          </button>
+            <button
+              type="button"
+              onClick={requestClose}
+              disabled={busy}
+              className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition disabled:opacity-30"
+            >
+              Cancelar
+            </button>
             <button
               type="button"
               onClick={submit}
@@ -521,7 +504,15 @@ export function DailyEntryForm({
   );
 }
 
-function KpiMini({ label, value, tone }: { label: string; value: string; tone: 'emerald' | 'rose' | 'cyan' }) {
+function KpiMini({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: 'emerald' | 'rose' | 'cyan';
+}) {
   const colors = {
     emerald: 'text-emerald-300',
     rose: 'text-rose-300',

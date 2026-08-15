@@ -84,7 +84,10 @@ export function BalanceCards({ baldes, loading, empresaReinversionLabel }: Balan
             )}
             {!loading && isEmpresa && b.total_out > 0 && (
               <div className="mt-3 h-1 bg-slate-800/60 rounded-full overflow-hidden">
-                <div className={`h-full ${colors.bar} transition-all duration-700`} style={{ width: '100%' }} />
+                <div
+                  className={`h-full ${colors.bar} transition-all duration-700`}
+                  style={{ width: '100%' }}
+                />
               </div>
             )}
           </div>

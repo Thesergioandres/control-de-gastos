@@ -99,11 +99,7 @@ export function ExpenseRow({
           type="text"
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          placeholder={
-            isEmpresa
-              ? 'Ej: Compra equipo / inventario'
-              : 'Descripción (opcional)'
-          }
+          placeholder={isEmpresa ? 'Ej: Compra equipo / inventario' : 'Descripción (opcional)'}
           maxLength={200}
           className="w-full px-2 py-2 bg-slate-900 border border-slate-700 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/60 transition"
         />

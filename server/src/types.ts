@@ -20,9 +20,7 @@ export const DISTRIBUTION_CATEGORIES = [
  * NO reciben reparto del 47% — son salidas explícitas del capital de la empresa.
  * Lo registrado acá resta de caja empresa y caja total (no toca bolsillo personal).
  */
-export const EMPRESA_EGRESS_CATEGORIES = [
-  'empresa_reinversion',
-] as const;
+export const EMPRESA_EGRESS_CATEGORIES = ['empresa_reinversion'] as const;
 
 /** Todas las categorías que se aceptan como `category` de un gasto. */
 export const ALL_EXPENSE_CATEGORIES = [

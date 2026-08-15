@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "node e2e.mjs",
+    "pretest:e2e": "npm run build",
     "seed": "tsx src/seed.ts"
   },
   "dependencies": {

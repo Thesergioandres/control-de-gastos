@@ -109,17 +109,11 @@ try {
 
   // 2. Settings vacío
   const s0 = await http('/api/settings');
-  ok(
-    'GET /api/settings → inicializado=false',
-    s0.status === 200 && s0.data.initialized === false,
-  );
+  ok('GET /api/settings → inicializado=false', s0.status === 200 && s0.data.initialized === false);
 
   // 3. PUT base inicial
   const s1 = await http('/api/settings', { method: 'PUT', body: { initial_base: 1_000_000 } });
-  ok(
-    'PUT /api/settings → base=1.000.000',
-    s1.data.initial_base === 1_000_000,
-  );
+  ok('PUT /api/settings → base=1.000.000', s1.data.initial_base === 1_000_000);
 
   // 4. POST entrada
   const e1 = await http('/api/entries', {

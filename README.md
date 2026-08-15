@@ -75,15 +75,15 @@ control-financiero/
 
 ## Comandos
 
-| Comando              | Qué hace                                |
-| -------------------- | --------------------------------------- |
+| Comando              | Qué hace                                             |
+| -------------------- | ---------------------------------------------------- |
 | `npm run dev`        | **Server (`:3001`) + cliente (`:5173`)** en paralelo |
-| `npm run dev:server` | Solo el server                          |
-| `npm run dev:client` | Solo el cliente                         |
-| `npm run build`      | Build de producción de ambos            |
-| `npm test`           | Tests del server + cliente              |
-| `npm run typecheck`  | TypeScript check en ambos paquetes      |
-| `npm run seed`       | Importa `backup-tus-datos.json` a MongoDB |
+| `npm run dev:server` | Solo el server                                       |
+| `npm run dev:client` | Solo el cliente                                      |
+| `npm run build`      | Build de producción de ambos                         |
+| `npm test`           | Tests del server + cliente                           |
+| `npm run typecheck`  | TypeScript check en ambos paquetes                   |
+| `npm run seed`       | Importa `backup-tus-datos.json` a MongoDB            |
 
 ## Configuración (`.env`)
 
@@ -105,18 +105,18 @@ VITE_API_BASE=
 
 ## Endpoints
 
-| Método   | Ruta                  | Descripción                       |
-| -------- | --------------------- | --------------------------------- |
-| `GET`    | `/health`             | Liveness (no requiere API key)    |
-| `GET`    | `/api/settings`       | Config + base inicial             |
-| `PUT`    | `/api/settings`       | Configurar base inicial           |
-| `DELETE` | `/api/settings`       | Reset                             |
-| `GET`    | `/api/entries`        | Listado (`?from=YYYY-MM-DD&to=`)  |
-| `GET`    | `/api/entries/:date`  | Entrada de un día                 |
-| `POST`   | `/api/entries`        | Crear entrada del día             |
-| `PUT`    | `/api/entries/:id`    | Editar entrada existente          |
-| `DELETE` | `/api/entries/:id`    | Eliminar entrada                  |
-| `GET`    | `/api/stats`          | Saldos por balde + profit total   |
+| Método   | Ruta                 | Descripción                      |
+| -------- | -------------------- | -------------------------------- |
+| `GET`    | `/health`            | Liveness (no requiere API key)   |
+| `GET`    | `/api/settings`      | Config + base inicial            |
+| `PUT`    | `/api/settings`      | Configurar base inicial          |
+| `DELETE` | `/api/settings`      | Reset                            |
+| `GET`    | `/api/entries`       | Listado (`?from=YYYY-MM-DD&to=`) |
+| `GET`    | `/api/entries/:date` | Entrada de un día                |
+| `POST`   | `/api/entries`       | Crear entrada del día            |
+| `PUT`    | `/api/entries/:id`   | Editar entrada existente         |
+| `DELETE` | `/api/entries/:id`   | Eliminar entrada                 |
+| `GET`    | `/api/stats`         | Saldos por balde + profit total  |
 
 Todos requieren header `X-API-Key: <clave>` salvo `/health`.
 

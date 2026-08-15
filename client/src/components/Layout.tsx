@@ -26,9 +26,7 @@ export function Layout({ current, onChange, children }: LayoutProps) {
               $
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-bold tracking-tight truncate">
-                Control Financiero
-              </h1>
+              <h1 className="text-base font-bold tracking-tight truncate">Control Financiero</h1>
               <p className="text-[11px] text-slate-400 -mt-0.5 truncate flex items-center gap-1">
                 <Sparkles size={10} className="text-emerald-400" />
                 Regla del 47% · activo

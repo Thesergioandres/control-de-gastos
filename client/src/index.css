@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-bg: #0a0f1e;
@@ -9,11 +9,13 @@
   --color-border-2: #334155;
   --color-accent: #10b981;
   --color-accent-2: #06b6d4;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
@@ -21,7 +23,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(16, 185, 129, 0.10), transparent 60%),
+    radial-gradient(1200px 600px at 10% -10%, rgba(16, 185, 129, 0.1), transparent 60%),
     radial-gradient(900px 500px at 90% 0%, rgba(6, 182, 212, 0.08), transparent 60%),
     radial-gradient(700px 500px at 50% 100%, rgba(139, 92, 246, 0.06), transparent 60%),
     var(--color-bg);
@@ -31,18 +33,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-input, select, textarea, button {
+input,
+select,
+textarea,
+button {
   font-family: inherit;
 }
 
 /* ============ Scrollbar ============ */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.18);
   border-radius: 6px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.32); }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.32);
+}
 
 /* ============ Selection ============ */
 ::selection {
@@ -60,30 +72,65 @@ button:focus-visible {
 
 /* ============ Animaciones utilitarias ============ */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes scale-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 @keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 
-.anim-fade-in { animation: fade-in 0.25s ease-out both; }
-.anim-scale-in { animation: scale-in 0.2s ease-out both; }
-.anim-slide-up { animation: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.anim-pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
+.anim-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+.anim-scale-in {
+  animation: scale-in 0.2s ease-out both;
+}
+.anim-slide-up {
+  animation: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.anim-pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
 
 /* Skeleton con shimmer */
 .skeleton {
@@ -104,10 +151,12 @@ button:focus-visible {
   -webkit-backdrop-filter: blur(12px);
 }
 
-.tabular { font-variant-numeric: tabular-nums; }
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Tab nativo de fecha más visible en dark */
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
   filter: invert(1) opacity(0.7);
   cursor: pointer;
 }

@@ -35,12 +35,7 @@ export function downloadJSON(entries: Entry[]): void {
 export async function readJSONFile(file: File): Promise<ExportPayload> {
   const text = await file.text();
   const data = JSON.parse(text) as ExportPayload;
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    !Array.isArray(data.entries) ||
-    data.version !== 1
-  ) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.entries) || data.version !== 1) {
     throw new Error('Archivo inválido. Debe ser un export v1 del sistema.');
   }
   return data;

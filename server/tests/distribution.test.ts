@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calcularDistribucion, acumularBalances } from '../src/lib/distribution.js';
-import type { DistributionCategory, ExpenseCategory } from '../src/types.js';
+import type { ExpenseCategory } from '../src/types.js';
 import {
   ALL_EXPENSE_CATEGORIES,
   DISTRIBUTION_CATEGORIES,
@@ -14,10 +14,7 @@ describe('calcularDistribucion', () => {
     expect(r.profit_bruto).toBe(94000);
 
     // Suma del reparto debe == profit_bruto (o diferir por rounding)
-    const sumaReparto = DISTRIBUTION_CATEGORIES.reduce(
-      (acc, c) => acc + r.reparto[c],
-      0,
-    );
+    const sumaReparto = DISTRIBUTION_CATEGORIES.reduce((acc, c) => acc + r.reparto[c], 0);
     expect(Math.abs(sumaReparto - r.profit_bruto)).toBeLessThanOrEqual(1);
 
     // Cada balde con su porcentaje
@@ -125,9 +122,7 @@ describe('calcularDistribucion', () => {
 
 describe('acumularBalances', () => {
   it('suma correctamente los balances entre días', () => {
-    const dia1 = calcularDistribucion(200000, [
-      { category: 'reinversion', amount: 5000 },
-    ]);
+    const dia1 = calcularDistribucion(200000, [{ category: 'reinversion', amount: 5000 }]);
     const dia2 = calcularDistribucion(150000, []);
 
     const acc = acumularBalances([dia1, dia2]);

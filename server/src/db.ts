@@ -86,17 +86,20 @@ async function spawnMongod(): Promise<void> {
     }
   }
 
-  // eslint-disable-next-line no-console
   console.log(`[mongo] Arrancando mongod (binary=${binaryPath})`);
   mongod = spawn(
     binaryPath,
     [
-      '--dbpath', DB_PATH,
-      '--port', String(MONGO_PORT),
-      '--bind_ip', '127.0.0.1',
+      '--dbpath',
+      DB_PATH,
+      '--port',
+      String(MONGO_PORT),
+      '--bind_ip',
+      '127.0.0.1',
       '--quiet',
       '--logappend',
-      '--logpath', LOG_PATH,
+      '--logpath',
+      LOG_PATH,
       '--noauth',
     ],
     { stdio: ['ignore', 'pipe', 'pipe'] },
@@ -107,7 +110,6 @@ async function spawnMongod(): Promise<void> {
 
   mongod.on('exit', (code) => {
     if (code !== 0 && code !== null) {
-      // eslint-disable-next-line no-console
       console.error(`[mongod] exited with code ${code}`);
     }
   });
@@ -120,7 +122,7 @@ export async function initDB(): Promise<Db> {
 
   if (MONGO_URI) {
     // Modo "conectar a MongoDB externo"
-    // eslint-disable-next-line no-console
+
     console.log(`[mongo] Conectando a ${MONGO_URI}`);
     client = new MongoClient(MONGO_URI, { directConnection: true });
     await client.connect();
@@ -156,7 +158,6 @@ export async function initDB(): Promise<Db> {
   const settings = dbInstance.collection('settings');
   await settings.createIndex({ key: 1 }, { unique: true });
 
-  // eslint-disable-next-line no-console
   console.log(`[mongo] listo (dbPath="${DB_PATH}")`);
   return dbInstance;
 }
@@ -195,11 +196,10 @@ export async function autoImportIfEmpty(): Promise<boolean> {
     }
   }
   if (!backupPath) {
-    // eslint-disable-next-line no-console
     console.log('[mongo] BD vacía, sin backup JSON para importar');
     return false;
   }
-  // eslint-disable-next-line no-console
+
   console.log(`[mongo] BD vacía, importando backup: ${backupPath}`);
   const data = JSON.parse(readFileSync(backupPath, 'utf-8'));
   const movs = data.movements ?? [];
@@ -301,7 +301,7 @@ export async function autoImportIfEmpty(): Promise<boolean> {
       { upsert: true },
     );
   }
-  // eslint-disable-next-line no-console
+
   console.log(`[mongo] ✓ Auto-importados ${docs.length} días desde backup JSON`);
   return true;
 }

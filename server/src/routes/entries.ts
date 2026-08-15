@@ -55,8 +55,7 @@ interface MovementDoc {
 
 function toApi(doc: MovementDoc | null): Record<string, unknown> | null {
   if (!doc) return null;
-  const { id, date, total_money, sales_amount, notes, created_at, updated_at, expenses } =
-    doc;
+  const { id, date, total_money, sales_amount, notes, created_at, updated_at, expenses } = doc;
   return {
     id,
     date,
@@ -95,9 +94,7 @@ entriesRouter.get('/', async (req, res) => {
     .limit(5000)
     .toArray();
 
-  const out = docs
-    .map(toApi)
-    .filter((x): x is Record<string, unknown> => x !== null);
+  const out = docs.map(toApi).filter((x): x is Record<string, unknown> => x !== null);
 
   res.json(out);
 });
@@ -108,9 +105,7 @@ entriesRouter.get('/:date', async (req, res) => {
     res.status(400).json({ error: 'Fecha inválida' });
     return;
   }
-  const doc = await getDB()
-    .collection<MovementDoc>('movements')
-    .findOne({ date });
+  const doc = await getDB().collection<MovementDoc>('movements').findOne({ date });
   if (!doc) {
     res.status(404).json({ error: `No existe entrada para ${date}` });
     return;
@@ -148,7 +143,12 @@ entriesRouter.post('/', async (req, res) => {
   try {
     await getDB().collection('movements').insertOne(doc);
   } catch (err: unknown) {
-    if (err && typeof err === 'object' && 'code' in err && (err as { code: number }).code === 11000) {
+    if (
+      err &&
+      typeof err === 'object' &&
+      'code' in err &&
+      (err as { code: number }).code === 11000
+    ) {
       res.status(409).json({ error: `Ya existe entrada para ${date}` });
       return;
     }
@@ -171,9 +171,7 @@ entriesRouter.put('/:id', async (req, res) => {
   }
   const { total_money, sales_amount, notes, expenses } = parsed.data;
 
-  const existing = await getDB()
-    .collection<MovementDoc>('movements')
-    .findOne({ id });
+  const existing = await getDB().collection<MovementDoc>('movements').findOne({ id });
   if (!existing) {
     res.status(404).json({ error: 'Entrada no encontrada' });
     return;
@@ -194,9 +192,7 @@ entriesRouter.put('/:id', async (req, res) => {
     })),
   };
 
-  await getDB()
-    .collection('movements')
-    .updateOne({ id }, { $set: updated });
+  await getDB().collection('movements').updateOne({ id }, { $set: updated });
 
   res.json(toApi(updated));
 });

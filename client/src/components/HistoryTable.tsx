@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Trash2, ChevronLeft, ChevronRight, Calendar, Search, Sparkles, Pencil } from 'lucide-react';
+import {
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Search,
+  Sparkles,
+  Pencil,
+} from 'lucide-react';
 import clsx from 'clsx';
 import { api, ApiError } from '../lib/api';
 import {
@@ -136,18 +144,12 @@ export function HistoryTable({
 
       <div className="space-y-2">
         {pageEntries.length === 0 && !showSeedOnPage ? (
-          <p className="text-center text-sm text-slate-500 py-8">
-            Sin resultados para "{filter}".
-          </p>
+          <p className="text-center text-sm text-slate-500 py-8">Sin resultados para "{filter}".</p>
         ) : (
           <>
             {/* Capital semilla (item virtual) */}
             {showSeedOnPage && initialBase !== null && (
-              <SeedCard
-                base={initialBase}
-                date={initialBaseDate}
-                onEdit={onEditInitialBase}
-              />
+              <SeedCard base={initialBase} date={initialBaseDate} onEdit={onEditInitialBase} />
             )}
 
             {/* Entries normales */}
@@ -221,13 +223,15 @@ export function HistoryTable({
                     </button>
                   </div>
 
-                  <div className={dist.total_gastos_empresa > 0 ? 'grid grid-cols-2 sm:grid-cols-5 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
+                  <div
+                    className={
+                      dist.total_gastos_empresa > 0
+                        ? 'grid grid-cols-2 sm:grid-cols-5 gap-2'
+                        : 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+                    }
+                  >
                     <Cell label="Ventas" value={formatCOP(entry.sales_amount)} />
-                    <Cell
-                      label="Profit 47%"
-                      value={formatCOP(dist.profit_bruto)}
-                      tone="emerald"
-                    />
+                    <Cell label="Profit 47%" value={formatCOP(dist.profit_bruto)} tone="emerald" />
                     <Cell
                       label={dist.total_gastos_empresa > 0 ? 'Gastos pers.' : 'Gastos'}
                       value={
@@ -343,18 +347,14 @@ function SeedCard({
 }) {
   const prettyDate = date ?? null;
   return (
-    <div
-      className="group relative overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-slate-900/40 to-cyan-500/10 p-4 hover:border-emerald-500/50 transition"
-    >
+    <div className="group relative overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-slate-900/40 to-cyan-500/10 p-4 hover:border-emerald-500/50 transition">
       <div className="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-emerald-400" />
-            <span className="font-semibold text-base text-emerald-200">
-              Capital inicial
-            </span>
+            <span className="font-semibold text-base text-emerald-200">Capital inicial</span>
             <span className="text-[10px] uppercase tracking-wider text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded">
               arranque
             </span>
@@ -383,8 +383,7 @@ function SeedCard({
       </div>
 
       <p className="mt-3 text-[11px] text-slate-500 italic">
-        Este es tu punto de partida. El reparto del 47% empieza a aplicarse desde tu
-        primera venta.
+        Este es tu punto de partida. El reparto del 47% empieza a aplicarse desde tu primera venta.
       </p>
     </div>
   );

@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Download,
-  Upload,
-  Database,
-  FileJson,
-  Building2,
-  Save,
-  Tag,
-} from 'lucide-react';
+import { Download, Upload, Database, FileJson, Building2, Save, Tag } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { downloadJSON, readJSONFile } from '../lib/storage';
 import type { Entry } from '../types';
@@ -140,7 +132,12 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
       </div>
 
       {/* Configuración del balde empresa */}
-      <Card icon={Building2} iconColor="slate" title="Balde de egreso de empresa" subtitle="Reinversión desde la caja empresa">
+      <Card
+        icon={Building2}
+        iconColor="slate"
+        title="Balde de egreso de empresa"
+        subtitle="Reinversión desde la caja empresa"
+      >
         <p className="text-sm text-slate-400 mb-3">
           Este balde no reparte del 47% — registra acá plata que sale directo de la caja empresa
           para reinvertir (equipo, inventario, etc.). Renombralo a tu gusto.
@@ -168,11 +165,7 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
             {savingBalde ? 'Guardando…' : 'Guardar'}
           </button>
         </div>
-        {baldeDirty && (
-          <p className="mt-2 text-[11px] text-amber-400">
-            Hay cambios sin guardar
-          </p>
-        )}
+        {baldeDirty && <p className="mt-2 text-[11px] text-amber-400">Hay cambios sin guardar</p>}
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -183,14 +176,10 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
           subtitle={`Snapshot de ${entries.length} entradas`}
         >
           <p className="text-sm text-slate-400 mb-4">
-            Bajá un archivo <code className="text-emerald-300">.json</code> con todas tus
-            entradas y gastos para restaurar en otro equipo o guardar como respaldo.
+            Bajá un archivo <code className="text-emerald-300">.json</code> con todas tus entradas y
+            gastos para restaurar en otro equipo o guardar como respaldo.
           </p>
-          <PrimaryButton
-            onClick={exportAll}
-            disabled={entries.length === 0}
-            tone="emerald"
-          >
+          <PrimaryButton onClick={exportAll} disabled={entries.length === 0} tone="emerald">
             <FileJson size={15} />
             Bajar JSON
           </PrimaryButton>
@@ -203,8 +192,8 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
           subtitle="Cargar un export previo"
         >
           <p className="text-sm text-slate-400 mb-4">
-            Subí un archivo <code className="text-sky-300">.json</code> exportado antes. Las
-            fechas duplicadas se omiten automáticamente.
+            Subí un archivo <code className="text-sky-300">.json</code> exportado antes. Las fechas
+            duplicadas se omiten automáticamente.
           </p>
           <input
             ref={fileRef}
@@ -216,18 +205,19 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
               if (f) void importFile(f);
             }}
           />
-          <PrimaryButton
-            onClick={() => fileRef.current?.click()}
-            disabled={busy}
-            tone="sky"
-          >
+          <PrimaryButton onClick={() => fileRef.current?.click()} disabled={busy} tone="sky">
             <Upload size={15} />
             {busy ? 'Importando…' : 'Subir archivo'}
           </PrimaryButton>
         </Card>
       </div>
 
-      <Card icon={Database} iconColor="violet" title="MongoDB local" subtitle="BD persistente a nivel archivo">
+      <Card
+        icon={Database}
+        iconColor="violet"
+        title="MongoDB local"
+        subtitle="BD persistente a nivel archivo"
+      >
         <p className="text-sm text-slate-400 mb-3">
           La base es la carpeta{' '}
           <code className="text-emerald-300 bg-slate-950 px-1.5 py-0.5 rounded font-mono text-xs">
@@ -292,8 +282,7 @@ function PrimaryButton({
   tone: 'emerald' | 'sky';
 }) {
   const styles = {
-    emerald:
-      'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-200',
+    emerald: 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-200',
     sky: 'bg-sky-500/10 hover:bg-sky-500/20 border-sky-500/30 text-sky-200',
   } as const;
   return (

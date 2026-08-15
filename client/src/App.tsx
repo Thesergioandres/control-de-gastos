@@ -73,8 +73,8 @@ function AppShell() {
           <h2 className="text-rose-300 font-bold mb-2">Error de conexión</h2>
           <p className="text-sm text-slate-300 mb-3">{settingsError}</p>
           <p className="text-xs text-slate-500 mb-4">
-            Verificá que el server esté corriendo en{' '}
-            <code>http://localhost:3001</code> y que la API key coincida.
+            Verificá que el server esté corriendo en <code>http://localhost:3001</code> y que la API
+            key coincida.
           </p>
           <button
             type="button"
@@ -142,10 +142,7 @@ function AppShell() {
         )}
 
         {tab === 'backup' && (
-          <BackupPanel
-            entries={entries}
-            onImported={() => api.listEntries().then(setEntries)}
-          />
+          <BackupPanel entries={entries} onImported={() => api.listEntries().then(setEntries)} />
         )}
       </Layout>
 
