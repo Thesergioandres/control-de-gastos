@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import { initDB, closeDB, autoImportIfEmpty } from './db.js';
-import { requireApiKey } from './middleware/apiKey.js';
+import { requireApiKey, isUsingFallbackKey } from './middleware/apiKey.js';
 import { settingsRouter } from './routes/settings.js';
 import { entriesRouter } from './routes/entries.js';
 import { statsRouter } from './routes/stats.js';
@@ -72,6 +72,12 @@ async function main() {
     console.log(`✅ Server corriendo en http://localhost:${PORT}`);
     // eslint-disable-next-line no-console
     console.log(`🔐 CORS permitidos: ${allowedOrigins.join(', ')}`);
+    if (isUsingFallbackKey()) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        '⚠️  Usando API KEY DEV FALLBACK. Configurá API_KEY en server/.env (y VITE_API_KEY en client/.env) para producción.',
+      );
+    }
   });
 
   // Graceful shutdown

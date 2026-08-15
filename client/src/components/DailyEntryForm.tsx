@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { X, Plus, Trash2, Save, Calculator, AlertTriangle, Building2 } from 'lucide-react';
 import clsx from 'clsx';
 import {
@@ -84,14 +84,57 @@ export function DailyEntryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentDate]);
 
-  // ESC para cerrar
+  // ESC para cerrar + beforeunload si hay cambios sin guardar
+  const dirty = useMemo(() => {
+    const t = parseAmount(totalMoney);
+    const s = parseAmount(sales);
+    const origSales = existing?.sales_amount ?? 0;
+    const origTotal = existing?.total_money ?? 0;
+    const origNotes = existing?.notes ?? '';
+    const origExpensesCount = existing?.expenses.length ?? 0;
+    if (existing) {
+      // Modo edición: comparar con los originales.
+      if (Math.round(t) !== origTotal || Math.round(s) !== origSales) return true;
+      if ((notes ?? '') !== origNotes) return true;
+    } else {
+      // Modo creación: dirty si hay cualquier valor cargado.
+      if (t > 0 || s > 0 || (notes ?? '').trim().length > 0) return true;
+    }
+    if (expenses.length !== origExpensesCount) return true;
+    for (const g of expenses) {
+      if (parseAmount(g.amount) > 0 || g.description.trim().length > 0) return true;
+    }
+    return false;
+  }, [totalMoney, sales, notes, expenses, existing]);
+
+  // Helper: pide confirmación si hay cambios sin guardar antes de cerrar.
+  const requestClose = useCallback(() => {
+    if (busy) return;
+    if (dirty && !confirm('Tenés cambios sin guardar. ¿Cerrar igual?')) return;
+    onClose();
+  }, [busy, dirty, onClose]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onClose();
+      if (e.key === 'Escape' && !busy) {
+        if (dirty && !confirm('Tenés cambios sin guardar. ¿Cerrar igual?')) return;
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  }, [busy, dirty, onClose]);
+
+  useEffect(() => {
+    if (!dirty || busy) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      // Chrome ignora el mensaje custom pero requiere que returnValue esté seteado.
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty, busy]);
 
   const ventasNum = parseAmount(sales);
 
@@ -191,7 +234,10 @@ export function DailyEntryForm({
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm anim-fade-in"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
+        if (e.target === e.currentTarget && !busy) {
+          if (dirty && !confirm('Tenés cambios sin guardar. ¿Cerrar igual?')) return;
+          onClose();
+        }
       }}
     >
       <div
@@ -213,7 +259,7 @@ export function DailyEntryForm({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={busy}
             className="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-lg transition"
             aria-label="Cerrar"
@@ -451,14 +497,14 @@ export function DailyEntryForm({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={busy}
-              className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition disabled:opacity-30"
-            >
-              Cancelar
-            </button>
+<button
+            type="button"
+            onClick={requestClose}
+            disabled={busy}
+            className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition disabled:opacity-30"
+          >
+            Cancelar
+          </button>
             <button
               type="button"
               onClick={submit}

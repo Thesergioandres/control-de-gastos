@@ -9,6 +9,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { stdin as input, stdout as output } from 'node:process';
 import { initDB, closeDB } from './db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -43,12 +45,32 @@ async function main() {
   const movements = db.collection('movements');
   const settings = db.collection('settings');
 
-  // 3. Limpiar BD
+  // 3. Pedir confirmación antes de borrar todo
+  //    (salteable con --force o --yes en la línea de comandos, o si la BD ya está vacía)
+  const currentCount = await movements.countDocuments();
+  const skipPrompt = process.argv.includes('--force') || process.argv.includes('--yes');
+  if (currentCount > 0 && !skipPrompt) {
+    console.warn(`\n⚠️  ATENCIÓN: la BD actual tiene ${currentCount} entradas.`);
+    console.warn('Este script BORRA TODO y lo reemplaza con el contenido del backup.');
+    const rl = createInterface({ input, output });
+    try {
+      const answer = await rl.question('¿Continuar? Escribí "si" para confirmar: ');
+      if (answer.trim().toLowerCase() !== 'si') {
+        console.log('[seed] Cancelado por el usuario.');
+        await closeDB();
+        process.exit(0);
+      }
+    } finally {
+      rl.close();
+    }
+  }
+
+  // 4. Limpiar BD
   console.log('[seed] Limpiando BD actual...');
   await movements.deleteMany({});
   await settings.deleteMany({});
 
-  // 4. Convertir formato app-local → formato server
+  // 5. Convertir formato app-local → formato server
   // app-local: movimientos individuales (venta o gasto_bolsa)
   // server: entries con ventas + gastos embebidos
   //

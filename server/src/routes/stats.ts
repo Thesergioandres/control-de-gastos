@@ -24,52 +24,52 @@ statsRouter.get('/', async (_req, res) => {
 
   const movements = getDB().collection('movements');
 
-  // Aggregations: total de ventas
-  const salesAgg = await movements
-    .aggregate<{ _id: null; total: number; count: number }>([
-      {
-        $group: {
-          _id: null,
-          total: { $sum: '$sales_amount' },
-          count: { $sum: 1 },
-        },
-      },
-    ])
-    .toArray();
-  const sales = salesAgg[0] ?? { total: 0, count: 0 };
+  // Una sola pipeline con $facet: 3 ramas en paralelo, una sola pasada por la colección.
+  // (antes eran 3 aggregations separadas → 3 pasadas).
+  type FacetOut = {
+    sales: { total: number; count: number };
+    expenses_total: { total: number };
+    by_category: Array<{ _id: ExpenseCategory; total: number }>;
+  };
 
-  // Aggregation: gastos totales (suma de arrays expenses.amount)
-  const expensesAgg = await movements
-    .aggregate<{ _id: null; total: number }>([
-      { $unwind: '$expenses' },
+  const [agg] = await movements
+    .aggregate<{ facets: FacetOut[] }>([
       {
-        $group: {
-          _id: null,
-          total: { $sum: '$expenses.amount' },
+        $facet: {
+          sales: [
+            { $group: { _id: null, total: { $sum: '$sales_amount' }, count: { $sum: 1 } } },
+          ],
+          expenses_total: [
+            { $unwind: '$expenses' },
+            { $group: { _id: null, total: { $sum: '$expenses.amount' } } },
+          ],
+          by_category: [
+            { $unwind: '$expenses' },
+            {
+              $group: {
+                _id: '$expenses.category',
+                total: { $sum: '$expenses.amount' },
+              },
+            },
+          ],
         },
       },
     ])
     .toArray();
-  const expenses = expensesAgg[0] ?? { total: 0 };
 
-  // Aggregation: gastos por categoría
-  const byCategory = await movements
-    .aggregate<{ _id: ExpenseCategory; total: number }>([
-      { $unwind: '$expenses' },
-      {
-        $group: {
-          _id: '$expenses.category',
-          total: { $sum: '$expenses.amount' },
-        },
-      },
-    ])
-    .toArray();
+  const facets: FacetOut = agg?.facets[0] ?? {
+    sales: { total: 0, count: 0 },
+    expenses_total: { total: 0 },
+    by_category: [],
+  };
+  const sales = facets.sales;
+  const expensesTotal = facets.expenses_total.total;
 
   const outByCategory = new Map<ExpenseCategory, number>();
   for (const cat of ALL_EXPENSE_CATEGORIES) {
     outByCategory.set(cat, 0);
   }
-  for (const r of byCategory) {
+  for (const r of facets.by_category) {
     // Tipos viejos en la BD podrían tener categorías fuera del enum actual; las ignoramos
     if (outByCategory.has(r._id)) {
       outByCategory.set(r._id, r.total);
@@ -130,7 +130,7 @@ statsRouter.get('/', async (_req, res) => {
     total_profit_bruto: Math.round(totalProfitBruto),
     total_profit_neto: Math.round(totalPersonalNeto),
     total_personal_neto: Math.round(totalPersonalNeto),
-    total_expenses: expenses.total,
+    total_expenses: expensesTotal,
     gastos_empresa: gastosEmpresaDirectos,
     gastos_personales: gastosPersonales,
     caja_total: Math.round(cajaTotal),

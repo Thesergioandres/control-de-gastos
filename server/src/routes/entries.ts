@@ -7,6 +7,12 @@ export const entriesRouter: Router = Router();
 
 const CategoryEnum = z.enum(ALL_EXPENSE_CATEGORIES);
 
+// UUID v4 simple (suficiente para validar el formato de IDs que generamos con crypto.randomUUID).
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(s: string): boolean {
+  return UUID_RE.test(s);
+}
+
 const ExpenseInput = z.object({
   category: CategoryEnum,
   amount: z.number().int().positive(),
@@ -154,8 +160,8 @@ entriesRouter.post('/', async (req, res) => {
 
 entriesRouter.put('/:id', async (req, res) => {
   const id = req.params.id;
-  if (!id || typeof id !== 'string') {
-    res.status(400).json({ error: 'ID inválido' });
+  if (!id || typeof id !== 'string' || !isUuid(id)) {
+    res.status(400).json({ error: 'ID inválido (debe ser UUID)' });
     return;
   }
   const parsed = EntryUpdate.safeParse(req.body);
@@ -197,8 +203,8 @@ entriesRouter.put('/:id', async (req, res) => {
 
 entriesRouter.delete('/:id', async (req, res) => {
   const id = req.params.id;
-  if (!id) {
-    res.status(400).json({ error: 'ID inválido' });
+  if (!id || !isUuid(id)) {
+    res.status(400).json({ error: 'ID inválido (debe ser UUID)' });
     return;
   }
   const result = await getDB().collection('movements').deleteOne({ id });

@@ -19,6 +19,8 @@ export function EditInitialBase({
 }: EditInitialBaseProps) {
   const { notify } = useToast();
   const [base, setBase] = useState(String(currentBase));
+  // Default: si ya hay fecha guardada, usarla; sino hoy. Antes siempre era hoy,
+  // pisando accidentalmente la fecha previa al primer edit.
   const [date, setDate] = useState(currentDate ?? todayISO());
   const [busy, setBusy] = useState(false);
 
