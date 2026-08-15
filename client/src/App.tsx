@@ -16,6 +16,7 @@ type Modal = { kind: 'entry'; date: string } | { kind: 'edit-base' } | null;
 function AppShell() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(true);
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [entriesError, setEntriesError] = useState<string | null>(null);
@@ -23,12 +24,21 @@ function AppShell() {
   const [tab, setTab] = useState<Tab>('today');
   const [modal, setModal] = useState<Modal>(null);
 
-  // Cargar settings al montar
-  useEffect(() => {
+  const loadSettings = () => {
+    setSettingsLoading(true);
+    setSettingsError(null);
     api
       .getSettings()
-      .then(setSettings)
-      .catch((e) => setSettingsError(e instanceof Error ? e.message : String(e)));
+      .then((s) => {
+        setSettings(s);
+      })
+      .catch((e) => setSettingsError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setSettingsLoading(false));
+  };
+
+  // Cargar settings al montar
+  useEffect(() => {
+    loadSettings();
   }, []);
 
   // Cargar entries una vez inicializado
@@ -78,10 +88,11 @@ function AppShell() {
           </p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-sm"
+            onClick={loadSettings}
+            disabled={settingsLoading}
+            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-sm disabled:opacity-50"
           >
-            Reintentar
+            {settingsLoading ? 'Reintentando…' : 'Reintentar'}
           </button>
         </div>
       </div>

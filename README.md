@@ -75,15 +75,22 @@ control-financiero/
 
 ## Comandos
 
-| Comando              | Qué hace                                             |
-| -------------------- | ---------------------------------------------------- |
-| `npm run dev`        | **Server (`:3001`) + cliente (`:5173`)** en paralelo |
-| `npm run dev:server` | Solo el server                                       |
-| `npm run dev:client` | Solo el cliente                                      |
-| `npm run build`      | Build de producción de ambos                         |
-| `npm test`           | Tests del server + cliente                           |
-| `npm run typecheck`  | TypeScript check en ambos paquetes                   |
-| `npm run seed`       | Importa `backup-tus-datos.json` a MongoDB            |
+| Comando                   | Qué hace                                             |
+| ------------------------- | ---------------------------------------------------- |
+| `npm run dev`             | **Server (`:3001`) + cliente (`:5173`)** en paralelo |
+| `npm run dev:server`      | Solo el server                                       |
+| `npm run dev:client`      | Solo el cliente                                      |
+| `npm run build`           | Build de producción de ambos                         |
+| `npm test`                | Tests unitarios (server + cliente)                   |
+| `npm run test:e2e`        | Smoke E2E con mongod real (requiere `npm run build`) |
+| `npm run typecheck`       | TypeScript check en ambos paquetes                   |
+| `npm run lint`            | ESLint en todo el repo                               |
+| `npm run lint:fix`        | ESLint con autofix                                   |
+| `npm run format`          | Prettier --write                                     |
+| `npm run format:check`    | Prettier --check                                     |
+| `npm run ci`              | typecheck + lint + format:check + tests + build      |
+| `npm run seed`            | Importa `backup-tus-datos.json` (pide confirmación)  |
+| `npm run seed -- --force` | Igual sin pedir confirmación                         |
 
 ## Configuración (`.env`)
 
@@ -130,7 +137,24 @@ Todos requieren header `X-API-Key: <clave>` salvo `/health`.
 ## Tests
 
 ```bash
-npm test
+npm test           # unit tests (Vitest, server + cliente)
+npm run test:e2e   # E2E con persistencia real (necesita build previo)
 ```
 
-Cubren el motor de distribución (server + cliente, mismo algoritmo). Hay además `server/e2e.mjs` que valida el flujo end-to-end con persistencia real (incluye kill + reinicio del mongod y verifica que los datos sobrevivan).
+Cubren:
+
+- **Motor de distribución** (server + cliente, mismo algoritmo)
+- **Sync-check** (`server/tests/sync.test.ts`): garantiza que los valores críticos del dominio (`DISTRIBUTION_PCT`, `CATEGORY_SOURCE`, `PROFIT_MARGIN`, categorías) y la salida del motor coincidan entre cliente y server. Si cambias un lado sin actualizar el otro, los tests fallan.
+- **E2E** (`server/e2e.mjs`): flujo completo con persistencia real, incluye kill + reinicio del mongod y verifica que los datos sobrevivan.
+
+Hay CI en `.github/workflows/ci.yml` que corre typecheck + lint + format + unit tests + build en cada push/PR. El E2E se dispara solo en push a `main` o manual.
+
+## Calidad de código
+
+- ESLint flat config (`eslint.config.js`) con reglas por contexto (server, cliente, tests, scripts CLI)
+- Prettier (`npm run format`) — formateo consistente
+- TypeScript estricto (`strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`)
+- API key comparada con `crypto.timingSafeEqual` (no timing attacks)
+- Índice único en `date` previene duplicados por race condition en POST
+- Validación de UUID en `:id` de entries
+- Aviso de cambios sin guardar (`beforeunload` + confirmación al cerrar modal)

@@ -7,6 +7,8 @@ import {
   Search,
   Sparkles,
   Pencil,
+  ArrowDown,
+  ArrowUp,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api, ApiError } from '../lib/api';
@@ -32,6 +34,8 @@ interface HistoryTableProps {
 
 const PAGE_SIZE = 10;
 
+type SortDir = 'desc' | 'asc';
+
 export function HistoryTable({
   entries,
   initialBase,
@@ -43,11 +47,15 @@ export function HistoryTable({
 }: HistoryTableProps) {
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState('');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
   const { notify } = useToast();
 
   const sorted = useMemo(
-    () => [...entries].sort((a, b) => b.date.localeCompare(a.date)),
-    [entries],
+    () =>
+      [...entries].sort((a, b) =>
+        sortDir === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date),
+      ),
+    [entries, sortDir],
   );
 
   const filtered = useMemo(() => {
@@ -152,18 +160,32 @@ export function HistoryTable({
             {safePage + 1} de {totalPages}
           </p>
         </div>
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
-            type="text"
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value);
-              setPage(0);
-            }}
-            placeholder="Buscar fecha o nota…"
-            className="pl-9 pr-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition w-56"
-          />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
+            className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg text-xs text-slate-300 transition"
+            aria-label={`Cambiar orden (actual: ${sortDir === 'desc' ? 'más reciente primero' : 'más antiguo primero'})`}
+            title={`Cambiar orden (actual: ${sortDir === 'desc' ? 'descendente' : 'ascendente'})`}
+          >
+            {sortDir === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
+            <span className="hidden sm:inline">
+              {sortDir === 'desc' ? 'Reciente → antiguo' : 'Antiguo → reciente'}
+            </span>
+          </button>
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Buscar fecha o nota…"
+              className="pl-9 pr-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition w-56"
+            />
+          </div>
         </div>
       </div>
 
