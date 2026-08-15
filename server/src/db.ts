@@ -140,6 +140,19 @@ export async function initDB(): Promise<Db> {
   await movements.createIndex({ kind: 1 });
   await movements.createIndex({ id: 1 }, { unique: true });
 
+  // Índice único en `date` para evitar race conditions en POST /api/entries.
+  // Si ya hay duplicados en la BD (BD vieja), logueamos warning y caemos a índice no-único.
+  try {
+    await movements.createIndex({ date: 1 }, { unique: true, name: 'date_unique' });
+  } catch (err) {
+    console.warn(
+      '[mongo] No se pudo crear índice único en `date` (probablemente hay duplicados pre-existentes). ' +
+        'Continuando con índice no-único. Corregí los duplicados manualmente para activar la protección.',
+      err,
+    );
+    await movements.createIndex({ date: -1 });
+  }
+
   const settings = dbInstance.collection('settings');
   await settings.createIndex({ key: 1 }, { unique: true });
 

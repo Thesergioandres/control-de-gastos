@@ -110,11 +110,13 @@ export function BackupPanel({ entries, onImported }: BackupPanelProps) {
         }
       }
 
-      onImported();
-
       if (fatal) {
+        // No recargar entries: el estado del server puede estar inconsistente y no queremos
+        // sobrescribir el estado local con información parcial. El usuario puede reintentar.
         notify('err', fatal);
       } else {
+        // Solo refrescamos cuando toda la importación terminó sin errores fatales.
+        onImported();
         const msg =
           `Importadas ${okCount} entradas` +
           (failCount > 0 ? `, ${failCount} saltadas (duplicadas o inválidas)` : '');

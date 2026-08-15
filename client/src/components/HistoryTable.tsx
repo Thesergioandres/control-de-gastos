@@ -43,14 +43,21 @@ export function HistoryTable({
   );
 
   const filtered = useMemo(() => {
-    if (!filter.trim()) return sorted;
-    const f = filter.toLowerCase();
-    return sorted.filter(
-      (e) =>
-        e.date.includes(f) ||
-        formatDate(e.date).includes(f) ||
-        (e.notes ?? '').toLowerCase().includes(f),
-    );
+    const raw = filter.trim();
+    if (!raw) return sorted;
+    const f = raw.toLowerCase();
+    const fNoSep = f.replace(/[/-]/g, '');
+    return sorted.filter((e) => {
+      if ((e.notes ?? '').toLowerCase().includes(f)) return true;
+      // Búsqueda en múltiples formatos: ISO, dd/MM/yyyy, ddMMyyyy, yyyyMMdd, mes en texto
+      if (e.date.toLowerCase().includes(f)) return true;
+      const ddMMyyyy = formatDate(e.date);
+      if (ddMMyyyy.includes(f) || ddMMyyyy.replace(/[/-]/g, '').includes(fNoSep)) return true;
+      if (e.date.replace(/[/-]/g, '').includes(fNoSep)) return true;
+      const monthName = formatLongDate(e.date).toLowerCase();
+      if (monthName.includes(f)) return true;
+      return false;
+    });
   }, [sorted, filter]);
 
   // Insertar item virtual "Capital semilla" al principio si hay base

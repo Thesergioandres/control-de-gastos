@@ -62,7 +62,11 @@ export function DailyEntryForm({
   const [deleting, setDeleting] = useState(false);
   const [showFutureWarning, setShowFutureWarning] = useState(false);
 
-  // Cargar campos cuando cambia la fecha objetivo
+  // Cargar campos cuando cambia la fecha objetivo.
+  // Solo depende de `currentDate` (no de `existingByDate`, porque es un Map nuevo en cada
+  // render del padre y eso reseteaba el form incluso cuando el usuario estaba editando).
+  // Si los datos del día cambian externamente (ej: import de backup), el padre debe
+  // remontar este componente cambiando la `key` (ver App.tsx).
   useEffect(() => {
     const e = existingByDate.get(currentDate);
     setTotalMoney(e ? String(e.total_money) : '');
@@ -77,7 +81,8 @@ export function DailyEntryForm({
       })) ?? [],
     );
     setShowFutureWarning(currentDate > todayISO());
-  }, [currentDate, existingByDate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentDate]);
 
   // ESC para cerrar
   useEffect(() => {

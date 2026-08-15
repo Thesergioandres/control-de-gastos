@@ -86,7 +86,7 @@ entriesRouter.get('/', async (req, res) => {
     .collection<MovementDoc>('movements')
     .find(query)
     .sort({ date: -1, created_at: -1 })
-    .limit(365)
+    .limit(5000)
     .toArray();
 
   const out = docs
@@ -120,15 +120,6 @@ entriesRouter.post('/', async (req, res) => {
   }
   const { date, total_money, sales_amount, notes, expenses } = parsed.data;
 
-  // Verificar duplicado
-  const existing = await getDB()
-    .collection('movements')
-    .findOne({ date });
-  if (existing) {
-    res.status(409).json({ error: `Ya existe entrada para ${date}` });
-    return;
-  }
-
   const now = new Date().toISOString();
   const doc: MovementDoc = {
     id: newId(),
@@ -147,9 +138,18 @@ entriesRouter.post('/', async (req, res) => {
     })),
   };
 
-  await getDB().collection('movements').insertOne(doc);
-  const api = toApi(doc);
-  res.status(201).json(api);
+  // El índice único en `date` previene duplicados atómicamente (incluido race conditions).
+  try {
+    await getDB().collection('movements').insertOne(doc);
+  } catch (err: unknown) {
+    if (err && typeof err === 'object' && 'code' in err && (err as { code: number }).code === 11000) {
+      res.status(409).json({ error: `Ya existe entrada para ${date}` });
+      return;
+    }
+    throw err;
+  }
+
+  res.status(201).json(toApi(doc));
 });
 
 entriesRouter.put('/:id', async (req, res) => {

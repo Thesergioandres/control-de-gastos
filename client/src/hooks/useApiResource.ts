@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type DependencyList } from 'react';
 
 export interface UseApiResourceResult<T> {
   data: T | null;
@@ -9,33 +9,37 @@ export interface UseApiResourceResult<T> {
 
 /**
  * Hook minimal para fetch (sin React Query, para mantener bundle pequeño).
+ *
+ * El segundo argumento `deps` se usa para memoizar el `fetcher`: cuando cambia
+ * alguno de los deps, el effect re-corre y vuelve a fetchar. Pasar `[]` es válido
+ * cuando el fetcher es completamente estable (no captura props/state).
  */
 export function useApiResource<T>(
   fetcher: () => Promise<T>,
-  deps: unknown[] = [],
+  deps: DependencyList = [],
 ): UseApiResourceResult<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const stableFetcher = useCallback(fetcher, deps);
+
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const d = await fetcher();
+      const d = await stableFetcher();
       setData(d);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [stableFetcher]);
 
   useEffect(() => {
     void reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [reload]);
 
   return { data, error, loading, reload };
 }
